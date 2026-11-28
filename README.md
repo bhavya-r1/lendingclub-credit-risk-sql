@@ -277,3 +277,4 @@ The goal is to use historical lending data to identify risk patterns and support
 #### 3. Approval Funnel
 
 ![Approval Funnel](screenshots/Approval-funnel.png)
+
