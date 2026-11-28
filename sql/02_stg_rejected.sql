@@ -1,0 +1,1 @@
+CREATE TABLE stg_rejected ("amount_requested" TEXT, "application_date" TEXT, "loan_title" TEXT, "risk_score" TEXT, "debt_to_income_ratio" TEXT, "zip_code" TEXT, "state" TEXT, "employment_length" TEXT, "policy_code" TEXT);
