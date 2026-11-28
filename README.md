@@ -158,18 +158,12 @@ The goal is to use historical lending data to identify risk patterns and support
 
 #### 1. Portfolio Overview
 
-Image location: `C:\lendingclub\screenshots\Portfolio-overview.png`
-
 ![Portfolio Overview](screenshots/Portfolio-overview.png)
 
 #### 2. Risk Deep Dive
 
-Image location: `C:\lendingclub\screenshots\Risk-deep-dive.png`
-
 ![Risk Deep Dive](screenshots/Risk-deep-dive.png)
 
 #### 3. Approval Funnel
-
-Image location: `C:\lendingclub\screenshots\Approval-funnel.png`
 
 ![Approval Funnel](screenshots/Approval-funnel.png)
