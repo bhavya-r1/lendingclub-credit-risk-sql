@@ -1,3 +1,17 @@
+-- Project: LendingClub Credit Risk & Loan Performance Analysis
+-- Script: 11_reporting_layer_star_schema.sql
+-- Purpose: Build reporting tables for Power BI dashboard development.
+-- Operations:
+--   1. Create year and grade dimension tables.
+--   2. Build the main aggregated reporting table (dash_base).
+--   3. Create DTI, income and FICO band reporting table.
+--   4. Create loan status reporting table.
+--   5. Validate reporting table records.
+-- Output Tables:
+--   dim_year, dim_grade, dash_base, dash_bands, dash_status.
+-- Techniques: CREATE TABLE AS, DISTINCT, ROW_NUMBER,
+--              CASE WHEN, Aggregations and UNION ALL.
+
 --Create Year Dimension Table
 
 CREATE TABLE IF NOT EXISTS dim_year AS

@@ -50,6 +50,116 @@ The project follows a structured data analytics workflow:
 9. **Performance Tuning:** Tested indexes and query execution performance.
 10. **Reporting Layer:** Developed a star-schema reporting structure for Power BI.
 
+## SQL Analysis Showcase
+### 1. CTE – Identifying High-Risk Loan Grades
+
+Used Common Table Expressions (CTEs) and CROSS JOIN to compare default rates across loan grades against the overall portfolio default rate.
+
+```sql
+WITH grade_risk AS (
+    SELECT
+        grade,
+        COUNT(*) AS total_completed_loans,
+        SUM(is_bad) AS bad_loans,
+        ROUND(
+            SUM(is_bad) * 100.0 / COUNT(*),
+            2
+        ) AS grade_default_rate
+    FROM loans_clean
+    WHERE is_completed = 1
+    GROUP BY grade
+),
+
+portfolio_risk AS (
+    SELECT
+        ROUND(
+            SUM(is_bad) * 100.0 / COUNT(*),
+            2
+        ) AS overall_default_rate
+    FROM loans_clean
+    WHERE is_completed = 1
+)
+
+SELECT
+    g.grade,
+    g.total_completed_loans,
+    g.bad_loans,
+    g.grade_default_rate,
+    p.overall_default_rate
+FROM grade_risk g
+CROSS JOIN portfolio_risk p
+WHERE g.grade_default_rate > p.overall_default_rate
+ORDER BY g.grade_default_rate DESC;
+```
+### 2. Window Function – Year-over-Year Loan Growth
+
+Used the `LAG()` window function to compare yearly loan volumes with the previous year and calculate the percentage growth.
+
+```sql
+WITH yearly_loans AS (
+    SELECT
+        issue_year,
+        COUNT(*) AS total_loans,
+        SUM(funded_amnt) AS total_funded_amount
+    FROM loans_clean
+    GROUP BY issue_year
+)
+
+SELECT
+    issue_year,
+    total_loans,
+    total_funded_amount,
+
+    LAG(total_loans) OVER (
+        ORDER BY issue_year
+    ) AS previous_year_loans,
+
+    ROUND(
+        (
+            total_loans - LAG(total_loans) OVER (ORDER BY issue_year)
+        ) * 100.0 /
+        NULLIF(LAG(total_loans) OVER (ORDER BY issue_year), 0),
+        2
+    ) AS yoy_loan_growth_percentage
+
+FROM yearly_loans
+ORDER BY issue_year;
+```
+### 3. Business Analysis – Loan Performance by Grade
+
+Analysed completed loans across different grades using SQL aggregations to calculate average interest rates, default rates and simplified net returns.
+
+```sql
+SELECT
+    grade,
+    COUNT(*) AS completed_loans,
+    ROUND(AVG(int_rate), 2) AS avg_int_rate_pct,
+
+    ROUND(
+        100.0 * SUM(is_bad) / COUNT(*),
+        2
+    ) AS default_rate_pct,
+
+    ROUND(
+        100.0 * (SUM(total_pymnt) - SUM(funded_amnt))
+        / SUM(funded_amnt),
+        2
+    ) AS net_return_pct
+
+FROM loans_clean
+WHERE is_completed = 1
+GROUP BY grade
+ORDER BY grade;
+```
+
+**Note:** Net return is a simplified measure based on payments received compared with funded amounts. It does not account for all lending and operational costs.
+
+## Data Model
+
+The project uses a shared-dimension data model in Power BI, connecting year and grade dimensions to the reporting tables.
+
+![LendingClub Data Model](screenshots/lendingclub_reporting_data_model.png)
+
 ## Power BI Dashboard
 
 An interactive three-page Power BI dashboard was developed to visualize loan performance and credit risk.
@@ -158,18 +268,12 @@ The goal is to use historical lending data to identify risk patterns and support
 
 #### 1. Portfolio Overview
 
-Image location: `C:\lendingclub\screenshots\Portfolio-overview.png`
-
 ![Portfolio Overview](screenshots/Portfolio-overview.png)
 
 #### 2. Risk Deep Dive
 
-Image location: `C:\lendingclub\screenshots\Risk-deep-dive.png`
-
 ![Risk Deep Dive](screenshots/Risk-deep-dive.png)
 
 #### 3. Approval Funnel
-
-Image location: `C:\lendingclub\screenshots\Approval-funnel.png`
 
 ![Approval Funnel](screenshots/Approval-funnel.png)

@@ -1,3 +1,13 @@
+-- Project: LendingClub Credit Risk & Loan Performance Analysis
+-- Script: 06_level3_advanced.sql
+-- Purpose: Perform advanced credit risk analysis.
+-- Analysis:
+--   1. Analyse default rates across US states.
+--   2. Compare default rates by loan grade and term.
+--   3. Identify grades with above-average default rates.
+-- Techniques: CTEs, FILTER, NULLIF, CROSS JOIN,
+--              Conditional Filtering and Aggregations.
+
 --Analysed default rates by state
 WITH state_risk AS (
     SELECT
