@@ -9,6 +9,7 @@ This project explores LendingClub's accepted and rejected loan data from 2007 to
 The objective is to identify patterns associated with loan defaults, understand borrower risk, evaluate loan performance, and generate actionable business recommendations.
 
 The project combines SQL-based data analysis, performance optimization, data modeling, and interactive Power BI dashboards.
+
 ## Dataset & Data Volume
 
 **Source:** Kaggle – LendingClub Loan Data  
@@ -25,6 +26,7 @@ The project uses two datasets:
 The accepted dataset contains loan applications that were funded, while the rejected dataset contains applications that were declined.
 
 Both datasets were used to analyze lending patterns, borrower characteristics, credit risk, and loan performance.
+
 ## Tools & Technologies
 
 | Tool | Purpose |
@@ -49,7 +51,6 @@ The project follows a structured data analytics workflow:
 8. **Business Analysis:** Evaluated default rates, borrower risk segments, and loan returns.
 9. **Performance Tuning:** Tested indexes and query execution performance.
 10. **Reporting Layer & Fact Constellation Model:** Created dimension tables (dim_year, dim_grade) and reporting tables (dash_base, dash_bands, dash_status, and funnel_by_year) to support Power BI analysis through a shared-dimension fact constellation model.
-
 
 ## SQL Analysis Showcase
 
@@ -93,6 +94,7 @@ CROSS JOIN portfolio_risk p
 WHERE g.grade_default_rate > p.overall_default_rate
 ORDER BY g.grade_default_rate DESC;
 ```
+
 ### 2. Window Function – Year-over-Year Loan Growth using LAG()
 
 ```sql
@@ -127,6 +129,7 @@ FROM yearly_growth
 ORDER BY issue_year;
 
 ```
+
 ### 3. Business Analysis – Loan Performance by Grade
 
 Analysed completed loans across different grades using SQL aggregations to calculate average interest rates, default rates and simplified net returns.
@@ -153,6 +156,7 @@ WHERE is_completed = 1
 GROUP BY grade
 ORDER BY grade;
 ```
+
 ### Query 3: Loan Performance by Grade
 
 The query evaluates completed loan performance across LendingClub grades using loan volume, average interest rate, default rate, and simplified net return.
@@ -201,6 +205,69 @@ An interactive three-page Power BI dashboard was developed to visualize loan per
 - Application trends by year
 - Loan approval and rejection patterns
 
+## Machine Learning: Default Prediction Model
+
+A Logistic Regression model was developed in `02_default_model.ipynb` to estimate default risk using a sample of 300,000 completed loans from the cleaned LendingClub dataset.
+
+### Modeling Approach
+
+- **Target:** `is_bad` (1 = bad loan/default; 0 = not classified as bad).
+- **Sample:** 300,000 completed loans.
+- **Predictors:** Loan grade, term, FICO score, debt-to-income ratio (DTI), annual income, loan amount, and interest rate.
+- **Excluded field:** `issue_year` was used to create a time-based split, not as a model predictor.
+- **Preprocessing:** Median imputation and standardization for numeric features; most-frequent imputation and one-hot encoding for loan grade.
+- **Model:** Logistic Regression with balanced class weights.
+- **Validation:** Training data from 2007–2015 and held-out test data from 2016–2018.
+
+### Model Performance
+
+| Metric | Test Result |
+|---|---:|
+| ROC-AUC | 0.691 |
+| Precision | 34.3% |
+| Recall | 60.8% |
+| F1-score | 43.9% |
+
+The model identifies approximately 60.8% of actual defaults in the test sample. Its precision of 34.3% means that some loans flagged as high risk do not ultimately fall into the dataset's bad-loan classification.
+
+### Baseline and Hyperparameter Tuning
+
+A most-frequent `DummyClassifier` was used as a baseline. It achieved 77.6% accuracy by predicting every test loan as non-default, but it detected no defaults and had a ROC-AUC of 0.500. Accuracy alone is therefore not a useful measure of default detection for this imbalanced target.
+
+A five-fold `GridSearchCV` search tested Logistic Regression regularization values of 0.01, 0.1, 1, and 10. The selected value was **C = 10**, with a best cross-validation ROC-AUC of **0.708**. The tuned model's held-out test ROC-AUC remained approximately **0.691**, so tuning did not produce a meaningful improvement on the test set.
+
+### Risk Decile Analysis
+
+Test loans were ranked by predicted default risk and divided into ten groups. The actual default rate increased across the risk deciles:
+
+| Risk Decile | Actual Default Rate |
+|---:|---:|
+| 1 (lowest predicted risk) | 4.9% |
+| 2 | 9.7% |
+| 3 | 12.9% |
+| 4 | 16.6% |
+| 5 | 19.8% |
+| 6 | 22.4% |
+| 7 | 27.6% |
+| 8 | 30.0% |
+| 9 | 34.5% |
+| 10 (highest predicted risk) | 44.8% |
+
+This increasing pattern indicates that the model ranks higher-risk loans above lower-risk loans in a useful way. The highest-risk decile had a 44.8% actual default rate, compared with 4.9% in the lowest-risk decile.
+
+![Actual Default Rate by Predicted Risk Decile](risk_decile_default_rate.png)
+
+The fitted pipeline was saved as `default_prediction_model.pkl`.
+
+### Modeling Limitations
+
+- The model uses a 300,000-row sample rather than the full completed-loan population.
+- The test ROC-AUC of 0.691 indicates moderate discrimination, not certainty about an individual loan's outcome.
+- The 34.3% precision means a substantial proportion of loans flagged by the selected classification threshold are not classified as bad loans.
+- Hyperparameter tuning improved the cross-validation score but did not improve held-out test performance.
+- The analysis uses historical LendingClub data from 2007–2018; relationships may differ in other periods or lending portfolios.
+- The model is an analytical portfolio project, not a production credit decision system. Predictions should not be treated as causal explanations or used as the sole basis for lending decisions.
+
 ## Key Business Findings
 
 The analysis revealed several important credit risk patterns:
@@ -218,6 +285,7 @@ The analysis revealed several important credit risk patterns:
 6. **Portfolio Return:** The dashboard reported a simplified net return of 2.86% based on completed-loan payment and funded amounts.
 
 7. **State-Level Rejected Application Analysis:** The state-level analysis identified California as having the highest rejected application volume, with 3,242,169 applications, followed by Texas with 2,495,511 and Florida with 2,167,584.
+
 New Jersey recorded the highest average requested loan amount among the top 10 states at $14,188.99, while Georgia had the lowest average risk score at 621.82.
 
 8. **Annual Rejected Application Analysis**
@@ -326,6 +394,7 @@ This project investigates the following business questions:
 3. What patterns can be identified in accepted and rejected loan applications?
 
 The goal is to use historical lending data to identify risk patterns and support better credit assessment and lending decisions.
+
 
 ### Dashboard Preview
 
