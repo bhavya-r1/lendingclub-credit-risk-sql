@@ -267,6 +267,68 @@ The fitted pipeline was saved as `default_prediction_model.pkl`.
 - Hyperparameter tuning improved the cross-validation score but did not improve held-out test performance.
 - The analysis uses historical LendingClub data from 2007–2018; relationships may differ in other periods or lending portfolios.
 - The model is an analytical portfolio project, not a production credit decision system. Predictions should not be treated as causal explanations or used as the sole basis for lending decisions.
+## Machine Learning: Default Prediction Model
+
+A Logistic Regression model was developed in `02_default_model.ipynb` to estimate default risk using a sample of 300,000 completed loans from the cleaned LendingClub dataset.
+
+### Modeling Approach
+
+- **Target:** `is_bad` (1 = bad loan/default; 0 = not classified as bad).
+- **Sample:** 300,000 completed loans.
+- **Predictors:** Loan grade, term, FICO score, debt-to-income ratio (DTI), annual income, loan amount, and interest rate.
+- **Excluded field:** `issue_year` was used to create a time-based split, not as a model predictor.
+- **Preprocessing:** Median imputation and standardization for numeric features; most-frequent imputation and one-hot encoding for loan grade.
+- **Model:** Logistic Regression with balanced class weights.
+- **Validation:** Training data from 2007–2015 and held-out test data from 2016–2018.
+
+### Model Performance
+
+| Metric | Test Result |
+|---|---:|
+| ROC-AUC | 0.691 |
+| Precision | 34.3% |
+| Recall | 60.8% |
+| F1-score | 43.9% |
+
+The model identifies approximately 60.8% of actual defaults in the test sample. Its precision of 34.3% means that some loans flagged as high risk do not ultimately fall into the dataset's bad-loan classification.
+
+### Baseline and Hyperparameter Tuning
+
+A most-frequent `DummyClassifier` was used as a baseline. It achieved 77.6% accuracy by predicting every test loan as non-default, but it detected no defaults and had a ROC-AUC of 0.500. Accuracy alone is therefore not a useful measure of default detection for this imbalanced target.
+
+A five-fold `GridSearchCV` search tested Logistic Regression regularization values of 0.01, 0.1, 1, and 10. The selected value was **C = 10**, with a best cross-validation ROC-AUC of **0.708**. The tuned model's held-out test ROC-AUC remained approximately **0.691**, so tuning did not produce a meaningful improvement on the test set.
+
+### Risk Decile Analysis
+
+Test loans were ranked by predicted default risk and divided into ten groups. The actual default rate increased across the risk deciles:
+
+| Risk Decile | Actual Default Rate |
+|---:|---:|
+| 1 (lowest predicted risk) | 4.9% |
+| 2 | 9.7% |
+| 3 | 12.9% |
+| 4 | 16.6% |
+| 5 | 19.8% |
+| 6 | 22.4% |
+| 7 | 27.6% |
+| 8 | 30.0% |
+| 9 | 34.5% |
+| 10 (highest predicted risk) | 44.8% |
+
+This increasing pattern indicates that the model ranks higher-risk loans above lower-risk loans in a useful way. The highest-risk decile had a 44.8% actual default rate, compared with 4.9% in the lowest-risk decile.
+
+![Actual Default Rate by Predicted Risk Decile](risk_decile_default_rate.png)
+
+The fitted pipeline was saved as `default_prediction_model.pkl`.
+
+### Modeling Limitations
+
+- The model uses a 300,000-row sample rather than the full completed-loan population.
+- The test ROC-AUC of 0.691 indicates moderate discrimination, not certainty about an individual loan's outcome.
+- The 34.3% precision means a substantial proportion of loans flagged by the selected classification threshold are not classified as bad loans.
+- Hyperparameter tuning improved the cross-validation score but did not improve held-out test performance.
+- The analysis uses historical LendingClub data from 2007–2018; relationships may differ in other periods or lending portfolios.
+- The model is an analytical portfolio project, not a production credit decision system. Predictions should not be treated as causal explanations or used as the sole basis for lending decisions.
 
 ## Key Business Findings
 
